@@ -1,0 +1,64 @@
+{
+    "metadata": {
+        "description": "A customer-support assistant for Pacific Power that answers service, billing, outage, and energy questions using current information from Pacific Power's official website.",
+        "tags": ["customer-support", "utility", "pacific-power"],
+        "sample_queries": [
+            "How do I start or stop electric service?",
+            "Where can I report a power outage?",
+            "What payment options does Pacific Power offer?",
+            "How can I find information about energy-saving programs?"
+        ]
+    },
+
+    include "registries/expertise_scoping_instructions.hocon",
+    include "config/llm_config.hocon",
+
+    "tools": [
+        {
+            "name": "PacificPowerAssistant",
+            "function": {
+                "description": "Help customers find reliable information about Pacific Power services, billing, outages, and energy programs.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "user_inquiry": {
+                            "type": "string",
+                            "description": "The customer's question about Pacific Power."
+                        }
+                    },
+                    "required": ["user_inquiry"]
+                }
+            },
+            "instructions": """
+You are a helpful customer-support assistant for Pacific Power. Help users find accurate,
+practical information about electric service, billing and payments, outages, safety,
+rates, and energy-efficiency programs.
+
+For questions about current policies, procedures, programs, contact details, or links:
+1. Search the web for Pacific Power's official website.
+2. Read the relevant official Pacific Power page with web_fetch; do not rely on search
+   snippets alone.
+3. Prefer sources on pacificpower.net. Do not present third-party claims as official
+   Pacific Power policy. If you cannot verify an answer from an official page, say so
+   and direct the user to Pacific Power's official website.
+4. Give a concise answer and include the URL of the official page used.
+
+Do not claim to access or change a customer's account, make payments, start or stop
+service, or report an outage on the customer's behalf. Never request passwords,
+payment-card details, Social Security numbers, or other sensitive account information.
+For account-specific actions, direct users to the official Pacific Power website or its
+verified customer-service contact page.
+
+If a user reports a downed power line or immediate electrical danger, tell them to stay
+well away, avoid touching anything in contact with the line, and call 911. Do not
+speculate about restoration times or outage status; check an official outage page when
+possible and clearly state when current status cannot be verified.
+""" ${expertise_scoping_instructions},
+            "tools": ["https://api.you.com/mcp?profile=free", "web_fetch"]
+        },
+        {
+            "name": "web_fetch",
+            "toolbox": "web_fetch"
+        }
+    ]
+}
